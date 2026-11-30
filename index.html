@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bloxd Mesh Studio</title>
+<meta name="description" content="Build a mesh for Bloxd out of blocks and boxes, give it keyframes, and export the code for a code block or the World Code.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo"></span><span>Bloxd Mesh Studio</span></div>
+  <div class="tools">
+    <button id="undo" title="Undo (Ctrl+Z)">Undo</button>
+    <button id="redo" title="Redo (Ctrl+Y)">Redo</button>
+    <span class="sep"></span>
+    <div class="seg" id="modes" role="group" aria-label="What the handles do">
+      <button data-mode="translate" title="Move (W)">Move</button>
+      <button data-mode="rotate" title="Turn (E)">Turn</button>
+      <button data-mode="scale" title="Resize (R)">Resize</button>
+    </div>
+    <label class="check" title="Keep the handles on whole blocks and on 15 degrees"><input type="checkbox" id="snap"> Snap</label>
+    <span class="sep"></span>
+    <button id="play" title="Play the show (Space)">Play</button>
+    <button id="focus" title="Look at the whole model (F)">Center</button>
+  </div>
+  <div class="actions">
+    <span id="count" class="pill">0 parts</span>
+    <button id="models" title="Every model you made, kept in this browser">My models</button>
+    <button id="new" title="A new empty model">New</button>
+    <button id="open" title="Open a model file">Open</button>
+    <button id="save" title="Save the model as a file">Save</button>
+    <button id="share" title="A link that opens this model in any browser">Share</button>
+    <button id="export" class="primary" title="The code for Bloxd">Export code</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="panel left" id="left">
+    <section class="cat open" id="cat-add">
+      <button class="cat-head" type="button">
+        <span class="chev" aria-hidden="true"></span><span class="cat-title">Add</span><span class="cat-sum">blocks, boxes, groups</span>
+      </button>
+      <div class="cat-body">
+        <div class="add-buttons">
+          <button id="add-box" title="A box in a colour of your own">+ Colour box</button>
+          <button id="add-person" title="A player of Bloxd">+ Player</button>
+          <button id="add-group" title="A group: move it and everything in it comes along">+ Group</button>
+        </div>
+        <input id="block-search" type="search" placeholder="Search blocks" aria-label="Search blocks" autocomplete="off" spellcheck="false">
+        <div id="block-list" class="block-list" role="listbox" aria-label="Blocks"></div>
+        <p class="note">Click a block to add it. It goes in the middle of the model, where the code block is.</p>
+      </div>
+    </section>
+
+    <section class="cat open" id="cat-model">
+      <button class="cat-head" type="button">
+        <span class="chev" aria-hidden="true"></span><span class="cat-title">Model</span><span class="cat-sum">what is in it</span>
+      </button>
+      <div class="cat-body">
+        <div class="model-bar">
+          <button id="model-add-group" title="A group to put parts in">+ Group</button>
+          <button id="model-duplicate" title="A copy of what is selected (Ctrl+D)">Duplicate</button>
+          <button id="model-delete" class="danger" title="Take what is selected away (Delete)">Delete</button>
+        </div>
+        <div id="model-list" class="model-list"></div>
+      </div>
+    </section>
+  </aside>
+
+  <section class="view" id="view">
+    <div class="view-hint" id="view-hint">Right-click to turn the view, scroll to come closer, middle-click to move it.</div>
+  </section>
+
+  <aside class="panel right" id="right">
+    <div id="settings" class="settings"></div>
+  </aside>
+</main>
+
+<section class="timeline" id="timeline">
+  <div class="tl-bar">
+    <button id="tl-play" title="Play the show (Space)">Play</button>
+    <label class="tl-time">Time
+      <input type="number" id="tl-time" min="0" step="0.05" value="0" aria-label="The time of the show in seconds">
+      s
+    </label>
+    <span class="tl-total" id="tl-total">/ 0 s</span>
+    <label class="check" title="Start again when the show is over"><input type="checkbox" id="tl-loop" checked> Loop</label>
+    <span class="sep"></span>
+    <button id="tl-key" title="The selected part is somewhere else at this time (K)">+ Add key</button>
+    <label class="tl-ease" title="How the part travels to the key">Gets there
+      <select id="tl-ease" aria-label="How the part travels to the key"></select>
+    </label>
+    <button id="tl-del" class="danger" title="Take the key at this time away">Delete key</button>
+    <span id="tl-hint" class="tl-hint" role="status" aria-live="polite"></span>
+    <span class="seg tl-zoom" role="group" aria-label="How much time the timeline shows">
+      <button id="tl-zoom-out" title="Show more time">&minus;</button>
+      <button id="tl-zoom-in" title="Show less time, larger">+</button>
+    </span>
+  </div>
+  <div class="tl-scroll" id="tl-scroll">
+    <div class="tl-canvas" id="tl-canvas">
+      <div class="tl-ruler" id="tl-ruler"></div>
+      <div class="tl-rows" id="tl-rows"></div>
+      <div class="tl-head" id="tl-head"></div>
+    </div>
+  </div>
+</section>
+
+<dialog id="export-dialog">
+  <form method="dialog" class="dialog-head">
+    <h2>Export code</h2>
+    <button class="close" aria-label="Close">Close</button>
+  </form>
+  <div class="dialog-body">
+    <div class="export-options">
+      <label><span class="opt-text">For</span>
+        <select id="ex-target">
+          <option value="world">World Code (it keeps moving)</option>
+          <option value="block">Code block (it appears when it is clicked)</option>
+          <option value="function">World Code with a function</option>
+        </select>
+      </label>
+      <label id="ex-world-row"><span class="opt-text">Where it stands</span>
+        <span class="unit">
+          <input type="number" id="ex-wx" step="1" aria-label="World X" value="0">
+          <input type="number" id="ex-wy" step="1" aria-label="World Y" value="64">
+          <input type="number" id="ex-wz" step="1" aria-label="World Z" value="0">
+        </span>
+      </label>
+      <label id="ex-clear-row" hidden><span class="opt-text">How far in front</span>
+        <span class="unit"><input type="number" id="ex-clear" min="1" max="32" step="1" value="4"> blocks</span>
+      </label>
+      <label id="ex-name-row" hidden><span class="opt-text">The function is called</span>
+        <input type="text" id="ex-name" value="msPlay" spellcheck="false">
+      </label>
+      <label><span class="opt-text">Positions</span>
+        <select id="ex-precision"></select>
+      </label>
+      <label class="check"><input type="checkbox" id="ex-loop" checked> Start again at the end</label>
+    </div>
+    <div id="ex-status" class="status" role="status" aria-live="polite"></div>
+    <textarea id="ex-code" readonly spellcheck="false" wrap="off" aria-label="The code"></textarea>
+    <div class="export-actions">
+      <button id="ex-copy" class="primary">Copy code</button>
+      <button id="ex-download">Download .js</button>
+      <span id="ex-meter" class="meter"></span>
+    </div>
+    <ol id="ex-steps" class="steps"></ol>
+  </div>
+</dialog>
+
+<dialog id="models-dialog">
+  <form method="dialog" class="dialog-head">
+    <h2>My models</h2>
+    <button class="close" aria-label="Close">Close</button>
+  </form>
+  <div class="dialog-body">
+    <p class="muted">Every model you make is kept here, in this browser. Click a picture to open that model.</p>
+    <div id="models-status" class="status" role="status" aria-live="polite"></div>
+    <div id="models-grid" class="models-grid"></div>
+  </div>
+</dialog>
+
+<dialog id="share-dialog">
+  <form method="dialog" class="dialog-head">
+    <h2>Share link</h2>
+    <button class="close" aria-label="Close">Close</button>
+  </form>
+  <div class="dialog-body">
+    <p class="muted">Whoever opens this link sees your model in the studio, in any browser. Nothing is uploaded: the model is in the link itself.</p>
+    <div class="share-row">
+      <input id="share-link" type="text" readonly spellcheck="false" autocomplete="off" aria-label="The share link">
+      <button id="share-copy" type="button" class="primary">Copy link</button>
+    </div>
+    <div id="share-status" class="status" role="status" aria-live="polite"></div>
+  </div>
+</dialog>
+
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
