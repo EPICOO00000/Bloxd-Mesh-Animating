@@ -72,18 +72,37 @@ export function numberInput({
 
 export const round = (v) => String(Number(Number(v).toFixed(3)));
 
-/** A colour box with a colour picker. */
-export function colorInput({ get, set, label: text = '' }) {
+/**
+ * A colour box with a colour picker.
+ *
+ * The picker gives the colour back as "#rrggbb", so that is what `set` is
+ * given. The box keeps itself the way the number boxes do: the model changes
+ * with every pick, and the way back is only written down when the picker is
+ * closed, so one colour is one thing to undo.
+ */
+export function colorInput({ get, set, label: text = '', onfocus, oncommit }) {
   const input = el('input', {
     type: 'color',
     value: hex(get()),
     'aria-label': text,
-    oninput: () => set(hex(input.value)),
+    oninput: () => set(input.value),
+    onchange: () => oncommit?.(),
+    onfocus: () => onfocus?.(),
   });
   return input;
 }
 
-export const hex = (rgb) => '#' + rgb.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+/**
+ * A colour the way the browser wants it: "#rrggbb".
+ *
+ * It takes the three numbers a colour is made of, or a colour that is
+ * already written this way.
+ */
+export const hex = (rgb) => {
+  if (typeof rgb === 'string') return rgb;
+  const parts = Array.isArray(rgb) ? rgb : [0, 0, 0];
+  return '#' + parts.map((v) => Math.max(0, Math.min(255, Math.round(Number(v) || 0))).toString(16).padStart(2, '0')).join('');
+};
 
 export const rgbOf = (text) => {
   const m = /^#?([0-9a-f]{6})$/i.exec(String(text).trim());
@@ -110,12 +129,20 @@ export function check({ checked, onchange, text, title }) {
 }
 
 /**
+ * Which sections are open, by name. The inspector is built again every time
+ * something is picked, so without this a section would close itself the
+ * moment you pick another part.
+ */
+const foldState = new Map();
+
+/**
  * Makes a section fold away when its head is clicked.
  *
  * The head is a button: it opens the section or closes it again. Every
- * section of the studio works this way, so they all feel the same.
+ * section of the studio works this way, so they all feel the same. Give a
+ * section a name and it stays open or closed the way you left it.
  */
-export function fold(section) {
+export function fold(section, name = '') {
   const head = section.querySelector('.cat-head');
   const body = section.querySelector('.cat-body');
   if (!head || !body) return;
@@ -123,21 +150,31 @@ export function fold(section) {
     section.classList.toggle('open', open);
     body.hidden = !open;
     head.setAttribute('aria-expanded', String(open));
+    if (name) foldState.set(name, open);
   };
   head.addEventListener('click', () => show(!section.classList.contains('open')));
-  show(section.classList.contains('open'));
+  const start = name && foldState.has(name)
+    ? foldState.get(name)
+    : section.classList.contains('open');
+  show(start);
 }
 
 /** A section that can be folded away. */
 export function category(title, summary, body, opts = {}) {
   const bodyBox = el('div', { class: 'cat-body' }, body);
   const chev = el('span', { class: 'chev', 'aria-hidden': 'true' });
+  // The summary may be a node of its own, so it can be kept up to date.
+  const sum = summary instanceof Element
+    ? summary
+    : el('span', { class: 'cat-sum' }, summary);
   const head = el('button', {
     type: 'button',
     class: 'cat-head',
-  }, chev, el('span', { class: 'cat-title' }, title), el('span', { class: 'cat-sum' }, summary));
-  const wrap = el('section', { class: `cat${opts.open ? ' open' : ''}` }, head, bodyBox);
-  fold(wrap);
+  }, chev, el('span', { class: 'cat-title' }, title), sum);
+  const name = opts.name || title;
+  const start = foldState.has(name) ? foldState.get(name) : !!opts.open;
+  const wrap = el('section', { class: `cat${start ? ' open' : ''}` }, head, bodyBox);
+  fold(wrap, name);
   return wrap;
 }
 

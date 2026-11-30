@@ -32,6 +32,24 @@ Then go to <http://localhost:8080>.
 - **Export.** The code for a code block, the World Code of a world, or the
   World Code with a function you can call yourself.
 
+## The panels fold away
+
+Everything in the panels is a button with a name on it: **Add**, **Model**,
+**Look**, **Shape**, **Place** and **Keys**. They all start closed, so the
+studio is clean until you press one, and they stay the way you left them
+when you pick another part.
+
+A closed section still says what is inside it on the right of its name: the
+size of the part, where it stands, how many keys it has, how many parts the
+model holds.
+
+## Changing a part
+
+What you type or pick in the inspector shows in the view at once: the colour
+of a box, the picture it looks like, its light, its name and its place. One
+change is one thing to undo, so a colour picked in the colour box is gone
+again with a single Ctrl+Z, the same as a number typed in a box.
+
 ## Taking a part away
 
 A part (or a group, with everything in it) can be taken out of the model in
@@ -71,6 +89,40 @@ The code uses the mesh API of the game: `attemptCreateMeshEntity`,
 `setPosition`, `setEntityRotation`, `updateMeshEntity` and
 `deleteMeshEntity`. The World Code is put in a block of its own, so its names
 cannot clash with the rest of the world code.
+
+## Put it in your world
+
+**A code block**
+
+1. In Bloxd, place a **Code Block** (search for it in the creative menu).
+2. Right-click it to open the code editor, then paste the exported code.
+3. Press Submit Code and close the editor.
+4. Click the block (do not crouch while you do): the model appears in front
+   of it and stays there. Click it again to run it once more.
+
+A code block has no timer, so a model that moves keeps the pose it starts in.
+For movement, use the World Code. A code block holds 16,000 characters and
+500 lines.
+
+**World Code**
+
+1. Open a world of your own and press **F8** to open the World Code.
+2. Select everything that is there and paste the exported code instead.
+3. Press Submit Code. The model is there now, and it keeps moving.
+
+The place you give in the export window is where the middle of the floor of
+the model goes. A world has only one `tick`; the exported code keeps the one
+you already have and runs both, the old one first. A world holds 16,000
+characters.
+
+**World Code with a function**
+
+Paste it into the World Code the same way. Nothing happens until you call it:
+`msPlay([x, y, z])` from any code puts the model somewhere and starts it
+moving. `msStop(model)` takes the model away again.
+
+The game allows 400 mesh entities in a world, and each player sees only the
+nearest 100 of one kind.
 
 ## The parts of the studio
 

@@ -83,7 +83,45 @@ function edit(change, { undoable = true, full = true } = {}) {
     renderTimeline();
     if (viewport) viewport.setTime(state.time);
   }
+  refreshSummaries();
   keep();
+}
+
+/**
+ * The words a closed section shows on its head, so it still says what is
+ * inside. They are kept up to date when a number is changed.
+ */
+const summaries = new Map();
+
+/** The summary of a section, as a node that can be changed later. */
+function summary(name, text) {
+  const node = ui.el('span', { class: 'cat-sum' }, text);
+  summaries.set(name, node);
+  return node;
+}
+
+/** Puts the newest numbers in the summaries of the sections. */
+function refreshSummaries() {
+  const node = selectedNode();
+  const shape = summaries.get('Shape');
+  const place = summaries.get('Place');
+  if (node && shape && place) {
+    const pose = editTarget(node).pose;
+    shape.replaceChildren(
+      `${round3(pose.size[0])} × ${round3(pose.size[1])} × ${round3(pose.size[2])}`,
+    );
+    place.replaceChildren(
+      `X ${round3(pose.pos[0])}  Y ${round3(pose.pos[1])}  Z ${round3(pose.pos[2])}`,
+    );
+  }
+  const model = $('cat-model-sum');
+  if (model) {
+    const parts = state.scene.nodes.filter((n) => n.kind === 'part').length;
+    const groups = state.scene.nodes.filter((n) => n.kind === 'group').length;
+    model.textContent = parts || groups
+      ? `${parts} part${parts === 1 ? '' : 's'}${groups ? `, ${groups} group${groups === 1 ? '' : 's'}` : ''}`
+      : 'what is in it';
+  }
 }
 
 /**
@@ -119,6 +157,7 @@ function refresh() {
   renderSettings();
   renderTimeline();
   updateCount();
+  refreshSummaries();
   if (viewport) {
     viewport.setModel(state.scene);
     viewport.setTime(state.time);
@@ -152,6 +191,7 @@ function renderModelList() {
   for (const { node, depth } of rows) {
     const row = ui.el('div', {
       class: `model-row${node.id === state.selected ? ' selected' : ''}${node.kind === 'group' ? ' group' : ''}`,
+      'data-id': node.id,
       onclick: () => select(node.id),
     },
     ui.el('span', { class: 'model-dot', style: dotStyle(node) }),
@@ -202,8 +242,8 @@ function renderSettings() {
 
   // ---- The part that is picked, and a way to take it away.
   box.append(ui.el('div', { class: 'part-head' },
-    ui.el('span', { class: 'part-dot', style: dotStyle(node) }),
-    ui.el('span', { class: 'part-name' }, node.name),
+    ui.el('span', { class: 'part-dot', 'data-part-dot': node.id, style: dotStyle(node) }),
+    ui.el('span', { class: 'part-name', 'data-part-name': node.id }, node.name),
     ui.el('span', { class: 'part-kind' }, group ? 'group' : kindName(node)),
     ui.el('button', {
       class: 'danger',
@@ -220,7 +260,15 @@ function renderSettings() {
       look.push(ui.row(
         ui.label('Colour', ui.colorInput({
           get: () => node.color,
-          set: (v) => edit(() => { node.color = ui.rgbOf(v); }, { undoable: false, full: false }),
+          set: (v) => {
+            takeSnapshot();
+            edit(() => {
+              node.color = ui.rgbOf(v);
+              refreshModelDot(node);
+            }, { undoable: false, full: false });
+          },
+          onfocus: () => { takeSnapshot(); },
+          oncommit: () => { commitSnapshot(); },
           label: 'Colour',
         })),
       ));
@@ -238,6 +286,8 @@ function renderSettings() {
           value: node.texture || '',
           placeholder: 'no texture',
           'aria-label': 'The block the box looks like',
+          onfocus: () => { takeSnapshot(); },
+          onchange: () => { commitSnapshot(); },
           oninput: (e) => edit(() => { node.texture = e.target.value.trim(); }, { undoable: false, full: false }),
         })),
       ));
@@ -248,6 +298,8 @@ function renderSettings() {
           list: 'block-names',
           value: node.blockName,
           'aria-label': 'The block',
+          onfocus: () => { takeSnapshot(); },
+          onchange: () => { commitSnapshot(); },
           oninput: (e) => edit(() => { node.blockName = e.target.value.trim() || 'Stone'; }, { undoable: false, full: false }),
         })),
       ));
@@ -266,13 +318,15 @@ function renderSettings() {
           value: node.skin,
           placeholder: 'the skin of the game',
           'aria-label': 'The skin',
+          onfocus: () => { takeSnapshot(); },
+          onchange: () => { commitSnapshot(); },
           oninput: (e) => edit(() => { node.skin = e.target.value.trim(); }, { undoable: false, full: false }),
         })),
       ));
     }
   }
   box.append(ui.category('Look', group ? 'a group' : kindName(node),
-    look.length ? look : ui.note('A group has no look of its own.'), { open: true }));
+    look.length ? look : ui.note('A group has no look of its own.')));
 
   // ---- Shape: how big it is.
   const shape = [];
@@ -281,7 +335,12 @@ function renderSettings() {
       type: 'text',
       value: node.name,
       'aria-label': 'The name of the part',
-      oninput: (e) => edit(() => { node.name = e.target.value; }, { undoable: false, full: false }),
+      onfocus: () => { takeSnapshot(); },
+      onchange: () => { commitSnapshot(); },
+      oninput: (e) => edit(() => {
+        node.name = e.target.value;
+        refreshModelName(node);
+      }, { undoable: false, full: false }),
     })),
   ));
   if (group || node.type === 'Person') {
@@ -314,7 +373,8 @@ function renderSettings() {
       )),
     ));
   }
-  box.append(ui.category('Shape', 'how big it is', shape, { open: true }));
+  box.append(ui.category('Shape', summary('Shape',
+    `${round3(pose.size[0])} × ${round3(pose.size[1])} × ${round3(pose.size[2])}`), shape));
 
   // ---- Place: where it is.
   const place = [];
@@ -354,7 +414,8 @@ function renderSettings() {
   place.push(ui.note(node.parent
     ? 'This part is in a group: it goes with the group when the group moves.'
     : 'A part in a group goes with the group when it moves.'));
-  box.append(ui.category('Place', 'where it is', place, { open: true }));
+  box.append(ui.category('Place', summary('Place',
+    `X ${round3(pose.pos[0])}  Y ${round3(pose.pos[1])}  Z ${round3(pose.pos[2])}`), place));
 
   // ---- Keys: when it is somewhere else.
   const keys = [];
@@ -379,7 +440,7 @@ function renderSettings() {
     ui.button('+ Add key here', addKey),
     ui.button('Take all the keys away', () => edit(() => { node.keys = []; }), { class: 'danger' }),
   ));
-  box.append(ui.category('Keys', keyList.length ? `${keyList.length}` : 'none', keys, { open: true }));
+  box.append(ui.category('Keys', summary('Keys', keyList.length ? `${keyList.length}` : 'none'), keys));
 }
 
 /** A number in the settings is changed. */
@@ -411,23 +472,32 @@ function setSize(node, size) {
  * and the change is written down once, when the box is left.
  */
 let snapshot = null;
+
+/** Remembers the model as it is now, so it can be gone back to. */
+function takeSnapshot() {
+  if (snapshot === null) snapshot = JSON.stringify(state.scene);
+}
+
+/** Writes the remembered model down, if something changed since. */
+function commitSnapshot() {
+  if (snapshot === null) return;
+  if (snapshot !== JSON.stringify(state.scene)) {
+    state.history.push(snapshot);
+    if (state.history.length > 100) state.history.shift();
+    state.future.length = 0;
+    $('undo').disabled = false;
+    $('redo').disabled = true;
+  }
+  snapshot = null;
+}
+
 function field(get, set, opts = {}) {
   return ui.numberInput({
     get,
     set,
     ...opts,
-    onfocus: () => { snapshot = JSON.stringify(state.scene); },
-    oncommit: () => {
-      if (snapshot === null) return;
-      if (snapshot !== JSON.stringify(state.scene)) {
-        state.history.push(snapshot);
-        if (state.history.length > 100) state.history.shift();
-        state.future.length = 0;
-        $('undo').disabled = false;
-        $('redo').disabled = true;
-      }
-      snapshot = null;
-    },
+    onfocus: () => { takeSnapshot(); },
+    oncommit: () => { commitSnapshot(); },
   });
 }
 
@@ -436,6 +506,31 @@ function refreshSettingsOnly() {
   for (const input of document.querySelectorAll('#settings input[type="number"]')) {
     if (input._get) input.value = ui.round(input._get());
   }
+}
+
+/** The name of a part, in the list and at the top of the inspector. */
+function refreshModelName(node) {
+  const row = document.querySelector(`#model-list .model-row[data-id="${node.id}"]`);
+  if (row) {
+    const name = row.querySelector('.model-name');
+    if (name) name.textContent = node.name;
+    const del = row.querySelector('.model-del');
+    if (del) {
+      del.title = `Take ${node.name} away (Delete)`;
+      del.setAttribute('aria-label', `Take ${node.name} away`);
+    }
+  }
+  const head = document.querySelector(`#settings .part-name[data-part-name="${node.id}"]`);
+  if (head) head.textContent = node.name;
+}
+
+/** The little dot of a part, so it shows the new colour at once. */
+function refreshModelDot(node) {
+  const style = dotStyle(node);
+  const dots = document.querySelectorAll(`#model-list .model-row[data-id="${node.id}"] .model-dot`);
+  for (const dot of dots) Object.assign(dot.style, style);
+  const head = document.querySelector(`#settings .part-dot[data-part-dot="${node.id}"]`);
+  if (head) Object.assign(head.style, style);
 }
 
 // ---------------------------------------------------------------- timeline
@@ -714,18 +809,26 @@ function openExport() {
     const steps = $('ex-steps');
     steps.replaceChildren();
     const list = value === 'block'
-      ? ['Put a code block in your world.',
-        'Right-click it and paste this code.',
-        'Click the block: the model appears in front of it.']
+      ? ['In Bloxd, place a Code Block (search for it in the creative menu).',
+        'Right-click it to open the code editor, then paste this code into it.',
+        'Press Submit Code and close the editor.',
+        'Click the block (do not crouch while you do): the model appears in front of it and stays there.',
+        'Click it again to run it once more.']
       : value === 'function'
-        ? ['Press F8 to open the World Code of your world.',
+        ? ['Open a world of your own and press F8 to open the World Code.',
           'Select everything that is there and paste this code instead.',
-          'Call msPlay([x, y, z]) from any code to put the model somewhere.',
-          'Call msStop(model) to take it away again.']
-        : ['Press F8 to open the World Code of your world.',
+          'Press Submit Code. Nothing happens yet: the model is made when you call it.',
+          'From any code, call msPlay([x, y, z]) to put the model somewhere and start it moving.',
+          'Call msStop(model) to take the model away again.']
+        : ['Open a world of your own and press F8 to open the World Code.',
           'Select everything that is there and paste this code instead.',
-          'Save. The model is there now, and it keeps moving.'];
+          'Press Submit Code. The model is there now, and it keeps moving.',
+          'Where it stands: the place you put in MS_POS above is the middle of the floor of the model.'];
     for (const text of list) steps.append(ui.el('li', {}, text));
+    const note = $('ex-note');
+    note.textContent = value === 'block'
+      ? 'A code block has no timer, so a model that moves keeps the pose it starts in. For movement, use the World Code. A code block holds 16,000 characters and 500 lines.'
+      : 'A world has only one tick. This code keeps the one you already have: both run, the old one first. A world holds 16,000 characters.';
   };
   target.onchange = build;
   for (const id of ['ex-wx', 'ex-wy', 'ex-wz', 'ex-clear', 'ex-name', 'ex-loop', 'ex-precision']) {
@@ -907,8 +1010,9 @@ async function main() {
   document.body.append(ui.el('datalist', { id: 'block-names' },
     blockNames().map((name) => ui.el('option', { value: name }))));
 
-  // The sections of the panels fold away when their head is clicked.
-  for (const section of document.querySelectorAll('#left .cat')) ui.fold(section);
+  // The sections of the panels fold away when their head is clicked. They
+  // start closed, so the studio is clean until a button is pressed.
+  for (const section of document.querySelectorAll('#left .cat')) ui.fold(section, section.id);
 
   viewport = createViewport($('view'), {
     onSelect: (id) => select(id),

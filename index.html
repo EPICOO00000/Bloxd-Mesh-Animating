@@ -38,8 +38,8 @@
 
 <main class="layout">
   <aside class="panel left" id="left">
-    <section class="cat open" id="cat-add">
-      <button class="cat-head" type="button" aria-expanded="true">
+    <section class="cat" id="cat-add">
+      <button class="cat-head" type="button" aria-expanded="false">
         <span class="chev" aria-hidden="true"></span><span class="cat-title">Add</span><span class="cat-sum">blocks, boxes, groups</span>
       </button>
       <div class="cat-body">
@@ -54,9 +54,9 @@
       </div>
     </section>
 
-    <section class="cat open" id="cat-model">
-      <button class="cat-head" type="button" aria-expanded="true">
-        <span class="chev" aria-hidden="true"></span><span class="cat-title">Model</span><span class="cat-sum">what is in it</span>
+    <section class="cat" id="cat-model">
+      <button class="cat-head" type="button" aria-expanded="false">
+        <span class="chev" aria-hidden="true"></span><span class="cat-title">Model</span><span class="cat-sum" id="cat-model-sum">what is in it</span>
       </button>
       <div class="cat-body">
         <div class="model-bar">
@@ -148,7 +148,9 @@
       <button id="ex-download">Download .js</button>
       <span id="ex-meter" class="meter"></span>
     </div>
+    <h3 class="steps-title">How to use it in Bloxd</h3>
     <ol id="ex-steps" class="steps"></ol>
+    <p id="ex-note" class="note"></p>
   </div>
 </dialog>
 
