@@ -157,10 +157,22 @@ function renderModelList() {
     ui.el('span', { class: 'model-dot', style: dotStyle(node) }),
     ui.el('span', { class: 'model-name' }, node.name),
     ui.el('span', { class: 'model-kind' }, node.kind === 'group' ? 'group' : kindName(node)),
+    ui.el('button', {
+      class: 'model-del',
+      type: 'button',
+      title: `Take ${node.name} away (Delete)`,
+      'aria-label': `Take ${node.name} away`,
+      onclick: (e) => {
+        e.stopPropagation();
+        deleteNode(node.id);
+      },
+    }, '×'),
     );
     row.style.paddingLeft = `${8 + depth * 14}px`;
     box.append(row);
   }
+  $('model-delete').disabled = !state.selected;
+  $('model-duplicate').disabled = !state.selected;
 }
 
 const kindName = (node) => (node.type === 'BloxdBlock' ? node.blockName : node.type === 'Person' ? 'player' : 'box');
@@ -187,6 +199,19 @@ function renderSettings() {
   const target = editTarget(node);
   const pose = target.pose;
   const group = node.kind === 'group';
+
+  // ---- The part that is picked, and a way to take it away.
+  box.append(ui.el('div', { class: 'part-head' },
+    ui.el('span', { class: 'part-dot', style: dotStyle(node) }),
+    ui.el('span', { class: 'part-name' }, node.name),
+    ui.el('span', { class: 'part-kind' }, group ? 'group' : kindName(node)),
+    ui.el('button', {
+      class: 'danger',
+      type: 'button',
+      title: 'Take this part out of the model (Delete)',
+      onclick: () => deleteNode(node.id),
+    }, 'Delete'),
+  ));
 
   // ---- Look: how the part looks. A key does not change the look.
   const look = [];
@@ -346,7 +371,7 @@ function renderSettings() {
         label: 'How it gets there',
       })),
     ));
-    keys.push(ui.row(ui.button('Take the key away', deleteKeyAtTime, { class: 'danger' })));
+    keys.push(ui.row(ui.button('Take the key away', deleteKeyAtTime, { class: 'danger', title: 'Shift+Delete' })));
   } else {
     keys.push(ui.note('There is no key at this time: the numbers above change the part itself. Press K to make a key here.'));
   }
@@ -450,6 +475,15 @@ function renderTimeline() {
   const ease = $('tl-ease');
   if (at) ease.value = at.key.ease;
   else if (!ease.value) ease.value = EASES[0].id;
+  // The buttons of the keys know what they can do.
+  const keyButton = $('tl-key');
+  const delButton = $('tl-del');
+  keyButton.disabled = !node || !!at;
+  keyButton.title = !node
+    ? 'Pick a part first'
+    : at ? 'There is already a key at this time' : 'The picked part is somewhere else at this time (K)';
+  delButton.disabled = !at;
+  delButton.title = at ? 'Take the key at this time away (Shift+Delete)' : 'There is no key at this time';
 }
 
 // ------------------------------------------------------------------- keys
@@ -577,14 +611,28 @@ function groupUnderCursor() {
   return node.kind === 'group' ? node.id : node.parent;
 }
 
-function deleteSelected() {
-  const node = selectedNode();
+/**
+ * Takes a part (or a group, with everything in it) out of the model.
+ */
+function deleteNode(id) {
+  const node = nodeById(state.scene, id);
   if (!node) return;
-  const kids = descendantsOf(state.scene, node.id);
+  const kids = descendantsOf(state.scene, id);
+  const gone = kids.length ? ` and ${kids.length} more` : '';
   edit(() => {
-    state.scene.nodes = state.scene.nodes.filter((n) => n.id !== node.id && !kids.some((k) => k.id === n.id));
-    state.selected = null;
+    state.scene.nodes = state.scene.nodes.filter((n) => n.id !== id && !kids.some((k) => k.id === n.id));
+    if (state.selected === id || kids.some((k) => k.id === state.selected)) state.selected = null;
   });
+  hint(`${node.name}${gone} taken away.`);
+}
+
+/** Takes the part that is picked out of the model. */
+function deleteSelected() {
+  if (!state.selected) {
+    hint('Nothing is picked. Click a part in the view, or a name in the list on the left.');
+    return;
+  }
+  deleteNode(state.selected);
 }
 
 function duplicateSelected() {
@@ -801,7 +849,13 @@ function keyDown(e) {
     case 'k': addKey(); break;
     case 'f': viewport?.focus(); break;
     case 'delete':
-    case 'backspace': e.preventDefault(); deleteKeyAtTime(); break;
+    case 'backspace':
+      e.preventDefault();
+      // Delete takes the picked part away. Shift+Delete takes the key at the
+      // time marker away.
+      if (e.shiftKey) deleteKeyAtTime();
+      else deleteSelected();
+      break;
     case 'arrowleft': e.preventDefault(); setTime(state.time - (e.shiftKey ? 1 : SNAP)); break;
     case 'arrowright': e.preventDefault(); setTime(state.time + (e.shiftKey ? 1 : SNAP)); break;
     case 'arrowup': e.preventDefault(); nudge(0, 1, 0); break;
@@ -853,6 +907,9 @@ async function main() {
   document.body.append(ui.el('datalist', { id: 'block-names' },
     blockNames().map((name) => ui.el('option', { value: name }))));
 
+  // The sections of the panels fold away when their head is clicked.
+  for (const section of document.querySelectorAll('#left .cat')) ui.fold(section);
+
   viewport = createViewport($('view'), {
     onSelect: (id) => select(id),
     onEdit,
@@ -883,6 +940,7 @@ async function main() {
   $('focus').onclick = () => viewport?.focus();
   $('export').onclick = openExport;
   $('models').onclick = openModels;
+  $('keys').onclick = () => $('keys-dialog').showModal();
   $('new').onclick = () => {
     state.history.length = 0;
     state.future.length = 0;

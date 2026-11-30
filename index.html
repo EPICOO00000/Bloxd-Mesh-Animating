@@ -26,6 +26,7 @@
   </div>
   <div class="actions">
     <span id="count" class="pill">0 parts</span>
+    <button id="keys" title="The keys of the keyboard">Shortcuts</button>
     <button id="models" title="Every model you made, kept in this browser">My models</button>
     <button id="new" title="A new empty model">New</button>
     <button id="open" title="Open a model file">Open</button>
@@ -38,7 +39,7 @@
 <main class="layout">
   <aside class="panel left" id="left">
     <section class="cat open" id="cat-add">
-      <button class="cat-head" type="button">
+      <button class="cat-head" type="button" aria-expanded="true">
         <span class="chev" aria-hidden="true"></span><span class="cat-title">Add</span><span class="cat-sum">blocks, boxes, groups</span>
       </button>
       <div class="cat-body">
@@ -54,7 +55,7 @@
     </section>
 
     <section class="cat open" id="cat-model">
-      <button class="cat-head" type="button">
+      <button class="cat-head" type="button" aria-expanded="true">
         <span class="chev" aria-hidden="true"></span><span class="cat-title">Model</span><span class="cat-sum">what is in it</span>
       </button>
       <div class="cat-body">
@@ -64,6 +65,7 @@
           <button id="model-delete" class="danger" title="Take what is selected away (Delete)">Delete</button>
         </div>
         <div id="model-list" class="model-list"></div>
+        <p class="note">Press Delete to take the part that is picked away. The red × does the same.</p>
       </div>
     </section>
   </aside>
@@ -91,7 +93,7 @@
     <label class="tl-ease" title="How the part travels to the key">Gets there
       <select id="tl-ease" aria-label="How the part travels to the key"></select>
     </label>
-    <button id="tl-del" class="danger" title="Take the key at this time away">Delete key</button>
+    <button id="tl-del" class="danger" title="Take the key at this time away (Shift+Delete)">Take the key away</button>
     <span id="tl-hint" class="tl-hint" role="status" aria-live="polite"></span>
     <span class="seg tl-zoom" role="group" aria-label="How much time the timeline shows">
       <button id="tl-zoom-out" title="Show more time">&minus;</button>
@@ -174,6 +176,29 @@
       <button id="share-copy" type="button" class="primary">Copy link</button>
     </div>
     <div id="share-status" class="status" role="status" aria-live="polite"></div>
+  </div>
+</dialog>
+
+<dialog id="keys-dialog">
+  <form method="dialog" class="dialog-head">
+    <h2>Shortcuts</h2>
+    <button class="close" aria-label="Close">Close</button>
+  </form>
+  <div class="dialog-body">
+    <dl class="shortcuts">
+      <dt>Space</dt><dd>play the show, or stop it</dd>
+      <dt>Delete<br><small>(or Suppr)</small></dt><dd>take the part that is picked out of the model</dd>
+      <dt>Shift + Delete</dt><dd>take the key at the time marker away</dd>
+      <dt>K</dt><dd>make a key at the time marker</dd>
+      <dt>W / E / R</dt><dd>move, turn or resize with the handles</dd>
+      <dt>Left / Right</dt><dd>step the time marker along</dd>
+      <dt>Up / Down</dt><dd>move the part that is picked up or down</dd>
+      <dt>F</dt><dd>look at the whole model</dd>
+      <dt>Ctrl + Z / Ctrl + Y</dt><dd>go back, or go forward again</dd>
+      <dt>Ctrl + D</dt><dd>make a copy of the part that is picked</dd>
+      <dt>Ctrl + S</dt><dd>save the model as a file</dd>
+    </dl>
+    <p class="muted">The view: right-click and drag to turn it, middle-click and drag to move it, scroll to come closer.</p>
   </div>
 </dialog>
 
