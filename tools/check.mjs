@@ -100,6 +100,40 @@ for (const target of ['world', 'block', 'function']) {
   }
 }
 
+// ------------------------------------------------------------- the presents
+
+const { EXAMPLES, PRESENT_FORMATS } = await import('../js/presents.js');
+const { toJSON } = await import('../js/scene.js');
+
+for (const example of EXAMPLES) {
+  const scene = example.build();
+  const parts = scene.nodes.filter((n) => n.kind === 'part');
+  // Every present is six boxes; all of them together are more.
+  const wanted = example.name === 'All the presents' ? PRESENT_FORMATS.length * 6 : 6;
+  say(parts.length === wanted, `${example.name} is made of ${wanted} boxes`, `${parts.length}`);
+  const result = generateCode(scene, { target: 'world', duration: 1 });
+  say(result.chars <= 16000, `${example.name} fits in a code block`, `${result.chars} characters`);
+}
+
+// The files of the presents are the same as the ones the studio builds.
+const folder = join(root, 'models', 'presents');
+const fileName = (name) => `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.json`;
+let allThere = true;
+for (const example of EXAMPLES) {
+  const path = join(folder, fileName(example.name));
+  let same = false;
+  try {
+    const written = readFileSync(path, 'utf8');
+    same = written.trim() === JSON.stringify(toJSON(example.build()), null, 2);
+  } catch {
+    same = false;
+  }
+  if (!same) allThere = false;
+  say(same, `the file of ${example.name} is up to date`);
+}
+say(PRESENT_FORMATS.length === 7, 'there are seven presents', `${PRESENT_FORMATS.length}`);
+say(allThere, 'the files of the presents are up to date');
+
 // ------------------------------------------------------------------- the end
 
 console.log('');

@@ -617,6 +617,19 @@ dialog::backdrop { background: rgba(6, 9, 14, .62); }
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 8px;
 }
+.models-title {
+  grid-column: 1 / -1;
+  margin: 6px 0 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: var(--ink-faint);
+}
+.models-grid > .muted,
+.models-grid > .note {
+  grid-column: 1 / -1;
+  margin: 0;
+}
 .model-card {
   display: flex;
   flex-direction: column;
@@ -627,6 +640,7 @@ dialog::backdrop { background: rgba(6, 9, 14, .62); }
   padding: 8px;
   background: var(--panel-2);
 }
+.model-card.example { border-color: #2f3d57; }
 .model-card-name {
   border: 0;
   background: transparent;

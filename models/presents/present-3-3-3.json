@@ -1,0 +1,234 @@
+{
+  "format": "bloxd-mesh",
+  "version": 1,
+  "name": "Present 3 × 3 × 3",
+  "nodes": [
+    {
+      "id": "present-3-3-3-group",
+      "kind": "group",
+      "name": "Present 3 × 3 × 3",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "keys": [],
+      "visible": true
+    },
+    {
+      "id": "present-3-3-3-box",
+      "kind": "part",
+      "type": "Box",
+      "name": "Box",
+      "parent": "present-3-3-3-group",
+      "pos": [
+        0,
+        1.05,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        2.58,
+        2.1,
+        2.58
+      ],
+      "color": [
+        226,
+        170,
+        40
+      ],
+      "emissive": null,
+      "blockName": "Stone",
+      "texture": "",
+      "pose": "standing",
+      "skin": "",
+      "keys": [],
+      "visible": true
+    },
+    {
+      "id": "present-3-3-3-lid",
+      "kind": "part",
+      "type": "Box",
+      "name": "Lid",
+      "parent": "present-3-3-3-group",
+      "pos": [
+        0,
+        2.34,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        3,
+        0.48,
+        3
+      ],
+      "color": [
+        172,
+        129,
+        30
+      ],
+      "emissive": null,
+      "blockName": "Stone",
+      "texture": "",
+      "pose": "standing",
+      "skin": "",
+      "keys": [],
+      "visible": true
+    },
+    {
+      "id": "present-3-3-3-ribbon-across",
+      "kind": "part",
+      "type": "Box",
+      "name": "Ribbon across",
+      "parent": "present-3-3-3-group",
+      "pos": [
+        0,
+        1.365,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        2.88,
+        2.73,
+        0.15000000000000002
+      ],
+      "color": [
+        248,
+        244,
+        226
+      ],
+      "emissive": null,
+      "blockName": "Stone",
+      "texture": "",
+      "pose": "standing",
+      "skin": "",
+      "keys": [],
+      "visible": true
+    },
+    {
+      "id": "present-3-3-3-ribbon-along",
+      "kind": "part",
+      "type": "Box",
+      "name": "Ribbon along",
+      "parent": "present-3-3-3-group",
+      "pos": [
+        0,
+        1.365,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.15000000000000002,
+        2.73,
+        2.88
+      ],
+      "color": [
+        248,
+        244,
+        226
+      ],
+      "emissive": null,
+      "blockName": "Stone",
+      "texture": "",
+      "pose": "standing",
+      "skin": "",
+      "keys": [],
+      "visible": true
+    },
+    {
+      "id": "present-3-3-3-bow-left",
+      "kind": "part",
+      "type": "Box",
+      "name": "Bow left",
+      "parent": "present-3-3-3-group",
+      "pos": [
+        -0.36719999999999997,
+        2.865,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -20
+      ],
+      "size": [
+        0.51,
+        0.27,
+        0.51
+      ],
+      "color": [
+        222,
+        178,
+        60
+      ],
+      "emissive": null,
+      "blockName": "Stone",
+      "texture": "",
+      "pose": "standing",
+      "skin": "",
+      "keys": [],
+      "visible": true
+    },
+    {
+      "id": "present-3-3-3-bow-right",
+      "kind": "part",
+      "type": "Box",
+      "name": "Bow right",
+      "parent": "present-3-3-3-group",
+      "pos": [
+        0.36719999999999997,
+        2.865,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        20
+      ],
+      "size": [
+        0.51,
+        0.27,
+        0.51
+      ],
+      "color": [
+        222,
+        178,
+        60
+      ],
+      "emissive": null,
+      "blockName": "Stone",
+      "texture": "",
+      "pose": "standing",
+      "skin": "",
+      "keys": [],
+      "visible": true
+    }
+  ]
+}

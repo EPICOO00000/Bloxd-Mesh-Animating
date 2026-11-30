@@ -1,0 +1,234 @@
+{
+  "format": "bloxd-mesh",
+  "version": 1,
+  "name": "Present 0.9",
+  "nodes": [
+    {
+      "id": "present-0-9-group",
+      "kind": "group",
+      "name": "Present 0.9",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "keys": [],
+      "visible": true
+    },
+    {
+      "id": "present-0-9-box",
+      "kind": "part",
+      "type": "Box",
+      "name": "Box",
+      "parent": "present-0-9-group",
+      "pos": [
+        0,
+        0.315,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.774,
+        0.63,
+        0.774
+      ],
+      "color": [
+        44,
+        86,
+        170
+      ],
+      "emissive": null,
+      "blockName": "Stone",
+      "texture": "",
+      "pose": "standing",
+      "skin": "",
+      "keys": [],
+      "visible": true
+    },
+    {
+      "id": "present-0-9-lid",
+      "kind": "part",
+      "type": "Box",
+      "name": "Lid",
+      "parent": "present-0-9-group",
+      "pos": [
+        0,
+        0.702,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.9,
+        0.14400000000000002,
+        0.9
+      ],
+      "color": [
+        33,
+        65,
+        129
+      ],
+      "emissive": null,
+      "blockName": "Stone",
+      "texture": "",
+      "pose": "standing",
+      "skin": "",
+      "keys": [],
+      "visible": true
+    },
+    {
+      "id": "present-0-9-ribbon-across",
+      "kind": "part",
+      "type": "Box",
+      "name": "Ribbon across",
+      "parent": "present-0-9-group",
+      "pos": [
+        0,
+        0.40950000000000003,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.864,
+        0.8190000000000001,
+        0.045000000000000005
+      ],
+      "color": [
+        248,
+        244,
+        226
+      ],
+      "emissive": null,
+      "blockName": "Stone",
+      "texture": "",
+      "pose": "standing",
+      "skin": "",
+      "keys": [],
+      "visible": true
+    },
+    {
+      "id": "present-0-9-ribbon-along",
+      "kind": "part",
+      "type": "Box",
+      "name": "Ribbon along",
+      "parent": "present-0-9-group",
+      "pos": [
+        0,
+        0.40950000000000003,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.045000000000000005,
+        0.8190000000000001,
+        0.864
+      ],
+      "color": [
+        248,
+        244,
+        226
+      ],
+      "emissive": null,
+      "blockName": "Stone",
+      "texture": "",
+      "pose": "standing",
+      "skin": "",
+      "keys": [],
+      "visible": true
+    },
+    {
+      "id": "present-0-9-bow-left",
+      "kind": "part",
+      "type": "Box",
+      "name": "Bow left",
+      "parent": "present-0-9-group",
+      "pos": [
+        -0.11016000000000001,
+        0.8595,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -20
+      ],
+      "size": [
+        0.15300000000000002,
+        0.081,
+        0.15300000000000002
+      ],
+      "color": [
+        222,
+        178,
+        60
+      ],
+      "emissive": null,
+      "blockName": "Stone",
+      "texture": "",
+      "pose": "standing",
+      "skin": "",
+      "keys": [],
+      "visible": true
+    },
+    {
+      "id": "present-0-9-bow-right",
+      "kind": "part",
+      "type": "Box",
+      "name": "Bow right",
+      "parent": "present-0-9-group",
+      "pos": [
+        0.11016000000000001,
+        0.8595,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        20
+      ],
+      "size": [
+        0.15300000000000002,
+        0.081,
+        0.15300000000000002
+      ],
+      "color": [
+        222,
+        178,
+        60
+      ],
+      "emissive": null,
+      "blockName": "Stone",
+      "texture": "",
+      "pose": "standing",
+      "skin": "",
+      "keys": [],
+      "visible": true
+    }
+  ]
+}
