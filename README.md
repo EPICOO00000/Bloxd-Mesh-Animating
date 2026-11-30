@@ -32,6 +32,17 @@ Then go to <http://localhost:8080>.
 - **Export.** The code for a code block, the World Code of a world, or the
   World Code with a function you can call yourself.
 
+## The panels fold away
+
+Everything in the panels is a button with a name on it: **Add**, **Model**,
+**Look**, **Shape**, **Place** and **Keys**. They all start closed, so the
+studio is clean until you press one, and they stay the way you left them
+when you pick another part.
+
+A closed section still says what is inside it on the right of its name: the
+size of the part, where it stands, how many keys it has, how many parts the
+model holds.
+
 ## Taking a part away
 
 A part (or a group, with everything in it) can be taken out of the model in

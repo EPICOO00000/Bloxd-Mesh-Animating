@@ -83,7 +83,45 @@ function edit(change, { undoable = true, full = true } = {}) {
     renderTimeline();
     if (viewport) viewport.setTime(state.time);
   }
+  refreshSummaries();
   keep();
+}
+
+/**
+ * The words a closed section shows on its head, so it still says what is
+ * inside. They are kept up to date when a number is changed.
+ */
+const summaries = new Map();
+
+/** The summary of a section, as a node that can be changed later. */
+function summary(name, text) {
+  const node = ui.el('span', { class: 'cat-sum' }, text);
+  summaries.set(name, node);
+  return node;
+}
+
+/** Puts the newest numbers in the summaries of the sections. */
+function refreshSummaries() {
+  const node = selectedNode();
+  const shape = summaries.get('Shape');
+  const place = summaries.get('Place');
+  if (node && shape && place) {
+    const pose = editTarget(node).pose;
+    shape.replaceChildren(
+      `${round3(pose.size[0])} × ${round3(pose.size[1])} × ${round3(pose.size[2])}`,
+    );
+    place.replaceChildren(
+      `X ${round3(pose.pos[0])}  Y ${round3(pose.pos[1])}  Z ${round3(pose.pos[2])}`,
+    );
+  }
+  const model = $('cat-model-sum');
+  if (model) {
+    const parts = state.scene.nodes.filter((n) => n.kind === 'part').length;
+    const groups = state.scene.nodes.filter((n) => n.kind === 'group').length;
+    model.textContent = parts || groups
+      ? `${parts} part${parts === 1 ? '' : 's'}${groups ? `, ${groups} group${groups === 1 ? '' : 's'}` : ''}`
+      : 'what is in it';
+  }
 }
 
 /**
@@ -119,6 +157,7 @@ function refresh() {
   renderSettings();
   renderTimeline();
   updateCount();
+  refreshSummaries();
   if (viewport) {
     viewport.setModel(state.scene);
     viewport.setTime(state.time);
@@ -272,7 +311,7 @@ function renderSettings() {
     }
   }
   box.append(ui.category('Look', group ? 'a group' : kindName(node),
-    look.length ? look : ui.note('A group has no look of its own.'), { open: true }));
+    look.length ? look : ui.note('A group has no look of its own.')));
 
   // ---- Shape: how big it is.
   const shape = [];
@@ -314,7 +353,8 @@ function renderSettings() {
       )),
     ));
   }
-  box.append(ui.category('Shape', 'how big it is', shape, { open: true }));
+  box.append(ui.category('Shape', summary('Shape',
+    `${round3(pose.size[0])} × ${round3(pose.size[1])} × ${round3(pose.size[2])}`), shape));
 
   // ---- Place: where it is.
   const place = [];
@@ -354,7 +394,8 @@ function renderSettings() {
   place.push(ui.note(node.parent
     ? 'This part is in a group: it goes with the group when the group moves.'
     : 'A part in a group goes with the group when it moves.'));
-  box.append(ui.category('Place', 'where it is', place, { open: true }));
+  box.append(ui.category('Place', summary('Place',
+    `X ${round3(pose.pos[0])}  Y ${round3(pose.pos[1])}  Z ${round3(pose.pos[2])}`), place));
 
   // ---- Keys: when it is somewhere else.
   const keys = [];
@@ -379,7 +420,7 @@ function renderSettings() {
     ui.button('+ Add key here', addKey),
     ui.button('Take all the keys away', () => edit(() => { node.keys = []; }), { class: 'danger' }),
   ));
-  box.append(ui.category('Keys', keyList.length ? `${keyList.length}` : 'none', keys, { open: true }));
+  box.append(ui.category('Keys', summary('Keys', keyList.length ? `${keyList.length}` : 'none'), keys));
 }
 
 /** A number in the settings is changed. */
@@ -915,8 +956,9 @@ async function main() {
   document.body.append(ui.el('datalist', { id: 'block-names' },
     blockNames().map((name) => ui.el('option', { value: name }))));
 
-  // The sections of the panels fold away when their head is clicked.
-  for (const section of document.querySelectorAll('#left .cat')) ui.fold(section);
+  // The sections of the panels fold away when their head is clicked. They
+  // start closed, so the studio is clean until a button is pressed.
+  for (const section of document.querySelectorAll('#left .cat')) ui.fold(section, section.id);
 
   viewport = createViewport($('view'), {
     onSelect: (id) => select(id),

@@ -110,12 +110,20 @@ export function check({ checked, onchange, text, title }) {
 }
 
 /**
+ * Which sections are open, by name. The inspector is built again every time
+ * something is picked, so without this a section would close itself the
+ * moment you pick another part.
+ */
+const foldState = new Map();
+
+/**
  * Makes a section fold away when its head is clicked.
  *
  * The head is a button: it opens the section or closes it again. Every
- * section of the studio works this way, so they all feel the same.
+ * section of the studio works this way, so they all feel the same. Give a
+ * section a name and it stays open or closed the way you left it.
  */
-export function fold(section) {
+export function fold(section, name = '') {
   const head = section.querySelector('.cat-head');
   const body = section.querySelector('.cat-body');
   if (!head || !body) return;
@@ -123,21 +131,31 @@ export function fold(section) {
     section.classList.toggle('open', open);
     body.hidden = !open;
     head.setAttribute('aria-expanded', String(open));
+    if (name) foldState.set(name, open);
   };
   head.addEventListener('click', () => show(!section.classList.contains('open')));
-  show(section.classList.contains('open'));
+  const start = name && foldState.has(name)
+    ? foldState.get(name)
+    : section.classList.contains('open');
+  show(start);
 }
 
 /** A section that can be folded away. */
 export function category(title, summary, body, opts = {}) {
   const bodyBox = el('div', { class: 'cat-body' }, body);
   const chev = el('span', { class: 'chev', 'aria-hidden': 'true' });
+  // The summary may be a node of its own, so it can be kept up to date.
+  const sum = summary instanceof Element
+    ? summary
+    : el('span', { class: 'cat-sum' }, summary);
   const head = el('button', {
     type: 'button',
     class: 'cat-head',
-  }, chev, el('span', { class: 'cat-title' }, title), el('span', { class: 'cat-sum' }, summary));
-  const wrap = el('section', { class: `cat${opts.open ? ' open' : ''}` }, head, bodyBox);
-  fold(wrap);
+  }, chev, el('span', { class: 'cat-title' }, title), sum);
+  const name = opts.name || title;
+  const start = foldState.has(name) ? foldState.get(name) : !!opts.open;
+  const wrap = el('section', { class: `cat${start ? ' open' : ''}` }, head, bodyBox);
+  fold(wrap, name);
   return wrap;
 }
 
