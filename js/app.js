@@ -191,6 +191,7 @@ function renderModelList() {
   for (const { node, depth } of rows) {
     const row = ui.el('div', {
       class: `model-row${node.id === state.selected ? ' selected' : ''}${node.kind === 'group' ? ' group' : ''}`,
+      'data-id': node.id,
       onclick: () => select(node.id),
     },
     ui.el('span', { class: 'model-dot', style: dotStyle(node) }),
@@ -241,8 +242,8 @@ function renderSettings() {
 
   // ---- The part that is picked, and a way to take it away.
   box.append(ui.el('div', { class: 'part-head' },
-    ui.el('span', { class: 'part-dot', style: dotStyle(node) }),
-    ui.el('span', { class: 'part-name' }, node.name),
+    ui.el('span', { class: 'part-dot', 'data-part-dot': node.id, style: dotStyle(node) }),
+    ui.el('span', { class: 'part-name', 'data-part-name': node.id }, node.name),
     ui.el('span', { class: 'part-kind' }, group ? 'group' : kindName(node)),
     ui.el('button', {
       class: 'danger',
@@ -259,7 +260,15 @@ function renderSettings() {
       look.push(ui.row(
         ui.label('Colour', ui.colorInput({
           get: () => node.color,
-          set: (v) => edit(() => { node.color = ui.rgbOf(v); }, { undoable: false, full: false }),
+          set: (v) => {
+            takeSnapshot();
+            edit(() => {
+              node.color = ui.rgbOf(v);
+              refreshModelDot(node);
+            }, { undoable: false, full: false });
+          },
+          onfocus: () => { takeSnapshot(); },
+          oncommit: () => { commitSnapshot(); },
           label: 'Colour',
         })),
       ));
@@ -277,6 +286,8 @@ function renderSettings() {
           value: node.texture || '',
           placeholder: 'no texture',
           'aria-label': 'The block the box looks like',
+          onfocus: () => { takeSnapshot(); },
+          onchange: () => { commitSnapshot(); },
           oninput: (e) => edit(() => { node.texture = e.target.value.trim(); }, { undoable: false, full: false }),
         })),
       ));
@@ -287,6 +298,8 @@ function renderSettings() {
           list: 'block-names',
           value: node.blockName,
           'aria-label': 'The block',
+          onfocus: () => { takeSnapshot(); },
+          onchange: () => { commitSnapshot(); },
           oninput: (e) => edit(() => { node.blockName = e.target.value.trim() || 'Stone'; }, { undoable: false, full: false }),
         })),
       ));
@@ -305,6 +318,8 @@ function renderSettings() {
           value: node.skin,
           placeholder: 'the skin of the game',
           'aria-label': 'The skin',
+          onfocus: () => { takeSnapshot(); },
+          onchange: () => { commitSnapshot(); },
           oninput: (e) => edit(() => { node.skin = e.target.value.trim(); }, { undoable: false, full: false }),
         })),
       ));
@@ -320,7 +335,12 @@ function renderSettings() {
       type: 'text',
       value: node.name,
       'aria-label': 'The name of the part',
-      oninput: (e) => edit(() => { node.name = e.target.value; }, { undoable: false, full: false }),
+      onfocus: () => { takeSnapshot(); },
+      onchange: () => { commitSnapshot(); },
+      oninput: (e) => edit(() => {
+        node.name = e.target.value;
+        refreshModelName(node);
+      }, { undoable: false, full: false }),
     })),
   ));
   if (group || node.type === 'Person') {
@@ -452,23 +472,32 @@ function setSize(node, size) {
  * and the change is written down once, when the box is left.
  */
 let snapshot = null;
+
+/** Remembers the model as it is now, so it can be gone back to. */
+function takeSnapshot() {
+  if (snapshot === null) snapshot = JSON.stringify(state.scene);
+}
+
+/** Writes the remembered model down, if something changed since. */
+function commitSnapshot() {
+  if (snapshot === null) return;
+  if (snapshot !== JSON.stringify(state.scene)) {
+    state.history.push(snapshot);
+    if (state.history.length > 100) state.history.shift();
+    state.future.length = 0;
+    $('undo').disabled = false;
+    $('redo').disabled = true;
+  }
+  snapshot = null;
+}
+
 function field(get, set, opts = {}) {
   return ui.numberInput({
     get,
     set,
     ...opts,
-    onfocus: () => { snapshot = JSON.stringify(state.scene); },
-    oncommit: () => {
-      if (snapshot === null) return;
-      if (snapshot !== JSON.stringify(state.scene)) {
-        state.history.push(snapshot);
-        if (state.history.length > 100) state.history.shift();
-        state.future.length = 0;
-        $('undo').disabled = false;
-        $('redo').disabled = true;
-      }
-      snapshot = null;
-    },
+    onfocus: () => { takeSnapshot(); },
+    oncommit: () => { commitSnapshot(); },
   });
 }
 
@@ -477,6 +506,31 @@ function refreshSettingsOnly() {
   for (const input of document.querySelectorAll('#settings input[type="number"]')) {
     if (input._get) input.value = ui.round(input._get());
   }
+}
+
+/** The name of a part, in the list and at the top of the inspector. */
+function refreshModelName(node) {
+  const row = document.querySelector(`#model-list .model-row[data-id="${node.id}"]`);
+  if (row) {
+    const name = row.querySelector('.model-name');
+    if (name) name.textContent = node.name;
+    const del = row.querySelector('.model-del');
+    if (del) {
+      del.title = `Take ${node.name} away (Delete)`;
+      del.setAttribute('aria-label', `Take ${node.name} away`);
+    }
+  }
+  const head = document.querySelector(`#settings .part-name[data-part-name="${node.id}"]`);
+  if (head) head.textContent = node.name;
+}
+
+/** The little dot of a part, so it shows the new colour at once. */
+function refreshModelDot(node) {
+  const style = dotStyle(node);
+  const dots = document.querySelectorAll(`#model-list .model-row[data-id="${node.id}"] .model-dot`);
+  for (const dot of dots) Object.assign(dot.style, style);
+  const head = document.querySelector(`#settings .part-dot[data-part-dot="${node.id}"]`);
+  if (head) Object.assign(head.style, style);
 }
 
 // ---------------------------------------------------------------- timeline

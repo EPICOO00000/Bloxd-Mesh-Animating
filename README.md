@@ -43,6 +43,13 @@ A closed section still says what is inside it on the right of its name: the
 size of the part, where it stands, how many keys it has, how many parts the
 model holds.
 
+## Changing a part
+
+What you type or pick in the inspector shows in the view at once: the colour
+of a box, the picture it looks like, its light, its name and its place. One
+change is one thing to undo, so a colour picked in the colour box is gone
+again with a single Ctrl+Z, the same as a number typed in a box.
+
 ## Taking a part away
 
 A part (or a group, with everything in it) can be taken out of the model in

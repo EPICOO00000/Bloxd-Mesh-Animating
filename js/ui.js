@@ -72,18 +72,37 @@ export function numberInput({
 
 export const round = (v) => String(Number(Number(v).toFixed(3)));
 
-/** A colour box with a colour picker. */
-export function colorInput({ get, set, label: text = '' }) {
+/**
+ * A colour box with a colour picker.
+ *
+ * The picker gives the colour back as "#rrggbb", so that is what `set` is
+ * given. The box keeps itself the way the number boxes do: the model changes
+ * with every pick, and the way back is only written down when the picker is
+ * closed, so one colour is one thing to undo.
+ */
+export function colorInput({ get, set, label: text = '', onfocus, oncommit }) {
   const input = el('input', {
     type: 'color',
     value: hex(get()),
     'aria-label': text,
-    oninput: () => set(hex(input.value)),
+    oninput: () => set(input.value),
+    onchange: () => oncommit?.(),
+    onfocus: () => onfocus?.(),
   });
   return input;
 }
 
-export const hex = (rgb) => '#' + rgb.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+/**
+ * A colour the way the browser wants it: "#rrggbb".
+ *
+ * It takes the three numbers a colour is made of, or a colour that is
+ * already written this way.
+ */
+export const hex = (rgb) => {
+  if (typeof rgb === 'string') return rgb;
+  const parts = Array.isArray(rgb) ? rgb : [0, 0, 0];
+  return '#' + parts.map((v) => Math.max(0, Math.min(255, Math.round(Number(v) || 0))).toString(16).padStart(2, '0')).join('');
+};
 
 export const rgbOf = (text) => {
   const m = /^#?([0-9a-f]{6})$/i.exec(String(text).trim());

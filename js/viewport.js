@@ -201,6 +201,19 @@ export function createViewport(container, handlers = {}) {
     }
   });
 
+  /** The light of a part that lights up, the way the game has it. */
+  function glowOf(node) {
+    if (!node.emissive) return {};
+    return {
+      emissive: new THREE.Color(
+        node.emissive[0] / 255,
+        node.emissive[1] / 255,
+        node.emissive[2] / 255,
+      ),
+      emissiveIntensity: 1,
+    };
+  }
+
   /** The mesh of a part, with the look it has in the game. */
   function buildMesh(node) {
     if (node.type === 'Person') {
@@ -218,14 +231,18 @@ export function createViewport(container, handlers = {}) {
       const top = pictureOf(faces.t) || side;
       const bottom = pictureOf(faces.b) || side;
       if (side) {
-        materials = [side, side, top, bottom, side, side].map((map) => new THREE.MeshLambertMaterial({ map }));
+        materials = [side, side, top, bottom, side, side]
+          .map((map) => new THREE.MeshLambertMaterial({ map, ...glowOf(node) }));
       }
     }
     if (!materials) {
       const colour = node.type === 'BloxdBlock'
         ? colourOf(node.blockName)
-        : node.color;
-      materials = new THREE.MeshLambertMaterial({ color: new THREE.Color(colour[0] / 255, colour[1] / 255, colour[2] / 255) });
+        : (node.color || [200, 200, 200]);
+      materials = new THREE.MeshLambertMaterial({
+        color: new THREE.Color(colour[0] / 255, colour[1] / 255, colour[2] / 255),
+        ...glowOf(node),
+      });
     }
     const mesh = new THREE.Mesh(geometry, materials);
     mesh.userData.nodeId = node.id;
