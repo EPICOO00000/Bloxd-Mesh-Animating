@@ -1,1 +1,87 @@
-# Bloxd-Mesh-Animating
+# Bloxd Mesh Studio
+
+Make a mesh for [Bloxd](https://bloxd.io) out of blocks, boxes and players,
+give it keyframes, and export the code that makes it move in the game.
+
+The studio is a website: open `index.html` with a small web server and it
+works in any browser. Nothing is uploaded — the model you make stays in your
+own browser.
+
+```
+python3 -m http.server 8080
+```
+
+Then go to <http://localhost:8080>.
+
+## What it does
+
+- **Build.** Add colour boxes, players of Bloxd, groups and any of the 1,533
+  built-in blocks. Parts can be put in groups, so a group can be moved and
+  everything in it comes along.
+- **Look.** A colour box takes a colour of its own, or the picture of a block.
+  A block part is a real block of the game. A player part has a pose and a
+  skin.
+- **Animate.** Every part and every group has a list of keyframes: at this
+  many seconds the part is here, with this turn and this size, and it gets
+  here in this way (smooth, steady, speed up, slow down, jump). The keyframe
+  system is the one from
+  [Bloxd Particle Studio](https://github.com/EPICOO00000/Bloxd-Particle-studio).
+- **Look at it.** A 3D view with the ground, the code block and the handles
+  that move, turn and resize. The view shows the model at the time on the
+  timeline, and the handles write what they did into the model.
+- **Export.** The code for a code block, the World Code of a world, or the
+  World Code with a function you can call yourself.
+
+## The export
+
+| Where | What it is |
+|---|---|
+| **Code block** | The model appears in front of the block when it is clicked. It stays as it is. |
+| **World Code** | The model is in the world and keeps moving, over and over. |
+| **World Code with a function** | `msPlay(pos)` puts a copy of the model somewhere and starts it moving. |
+
+The code uses the mesh API of the game: `attemptCreateMeshEntity`,
+`setPosition`, `setEntityRotation`, `updateMeshEntity` and
+`deleteMeshEntity`. The World Code is put in a block of its own, so its names
+cannot clash with the rest of the world code.
+
+## The parts of the studio
+
+| File | What is in it |
+|---|---|
+| `index.html` | The page: the panels, the view and the timeline. |
+| `css/style.css` | The look of the studio. |
+| `js/app.js` | The wiring: the model, the panels, the keys and the export. |
+| `js/scene.js` | The model: the parts, the groups and how they are put together. |
+| `js/motion.js` | Time: the keyframes, the ways of travelling and where a part is at a moment. |
+| `js/mat.js` | The maths: turns, matrices and the place of a part in the world. |
+| `js/codegen.js` | The code the studio writes for Bloxd. |
+| `js/viewport.js` | The 3D view. |
+| `js/timeline.js` | The timeline: the ruler, the rows and the keys. |
+| `js/ui.js` | The little helpers that make the panels. |
+| `js/blocks.js` | The names of the blocks and their pictures. |
+| `js/library.js` | The models you made: kept, saved, sent in a link. |
+| `assets/` | The names of the blocks and the atlas of their pictures. |
+| `vendor/` | Three.js and its two sets of handles. |
+| `tools/build-atlas.mjs` | Makes the atlas of the block pictures again. |
+
+## The tests
+
+```
+node --test tests/*.test.mjs
+```
+
+The tests write the exported code, run it the way the game does (with a fake
+`api` that remembers what was asked of it) and compare every place with the
+place the studio works out on its own. What the studio shows and what the
+game does are the same thing.
+
+## The pictures of the blocks
+
+The atlas in `assets/atlas.png` is cut from the default texture pack of the
+game by `tools/build-atlas.mjs`. A block with no picture in the pack is shown
+in a plain colour of its own.
+
+## Licence
+
+Three.js is under its own licence: see `vendor/LICENSE-three.txt`.

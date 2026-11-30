@@ -1,0 +1,14 @@
+{
+  "name": "bloxd-mesh-studio",
+  "version": "1.0.0",
+  "description": "Make a mesh for Bloxd out of blocks and boxes, give it keyframes, and export the code for the game.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node tools/check.mjs",
+    "start": "python3 -m http.server 8080"
+  },
+  "keywords": ["bloxd", "mesh", "animation", "keyframe", "studio"],
+  "license": "MIT"
+}
