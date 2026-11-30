@@ -214,8 +214,14 @@ a { color: var(--accent-2); }
   background: transparent;
   padding: 8px 10px;
   text-align: left;
+  cursor: pointer;
+  transition: background .12s;
 }
 .cat-head:hover { background: #232c3b; }
+.cat-head:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 .chev {
   width: 0;
   height: 0;
@@ -230,6 +236,9 @@ a { color: var(--accent-2); }
   margin-left: auto;
   color: var(--ink-faint);
   font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .cat-body {
   padding: 4px 10px 10px;
@@ -317,6 +326,36 @@ a { color: var(--accent-2); }
 
 .empty-note { padding: 10px; }
 
+.part-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+.part-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex: 0 0 auto;
+  image-rendering: pixelated;
+}
+.part-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.part-kind {
+  color: var(--ink-faint);
+  font-size: 11px;
+  margin-right: auto;
+  white-space: nowrap;
+}
+.part-head button { flex: 0 0 auto; padding: 4px 9px; font-size: 12px; }
+
 /* ------------------------------------------------------------ model list */
 
 .model-list { display: flex; flex-direction: column; gap: 1px; }
@@ -324,7 +363,7 @@ a { color: var(--accent-2); }
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 4px 8px;
+  padding: 4px 6px 4px 8px;
   border-radius: 5px;
   cursor: pointer;
 }
@@ -344,6 +383,27 @@ a { color: var(--accent-2); }
   white-space: nowrap;
 }
 .model-kind { color: var(--ink-faint); font-size: 11px; }
+.model-del {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  line-height: 1;
+  font-size: 15px;
+  color: var(--ink-faint);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  opacity: 0;
+}
+.model-row:hover .model-del,
+.model-row.selected .model-del,
+.model-del:focus-visible { opacity: 1; }
+.model-del:hover {
+  background: #3a2530;
+  border-color: #6b3a48;
+  color: #ffb3bd;
+}
 
 /* -------------------------------------------------------------- timeline */
 
@@ -571,6 +631,22 @@ dialog::backdrop { background: rgba(6, 9, 14, .62); }
 .model-card-when { color: var(--ink-faint); font-size: 11px; }
 .share-row { display: flex; gap: 6px; }
 .share-row input { flex: 1 1 auto; }
+
+.shortcuts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0;
+  align-items: baseline;
+}
+.shortcuts dt {
+  text-align: right;
+  font-weight: 600;
+  color: var(--accent-2);
+  white-space: nowrap;
+}
+.shortcuts dt small { color: var(--ink-faint); font-weight: 400; }
+.shortcuts dd { margin: 0; color: var(--ink-dim); }
 
 /* ------------------------------------------------------------- narrower */
 

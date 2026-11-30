@@ -109,21 +109,35 @@ export function check({ checked, onchange, text, title }) {
   return wrap;
 }
 
+/**
+ * Makes a section fold away when its head is clicked.
+ *
+ * The head is a button: it opens the section or closes it again. Every
+ * section of the studio works this way, so they all feel the same.
+ */
+export function fold(section) {
+  const head = section.querySelector('.cat-head');
+  const body = section.querySelector('.cat-body');
+  if (!head || !body) return;
+  const show = (open) => {
+    section.classList.toggle('open', open);
+    body.hidden = !open;
+    head.setAttribute('aria-expanded', String(open));
+  };
+  head.addEventListener('click', () => show(!section.classList.contains('open')));
+  show(section.classList.contains('open'));
+}
+
 /** A section that can be folded away. */
 export function category(title, summary, body, opts = {}) {
   const bodyBox = el('div', { class: 'cat-body' }, body);
-  const chev = el('span', { class: 'chev' });
+  const chev = el('span', { class: 'chev', 'aria-hidden': 'true' });
   const head = el('button', {
     type: 'button',
     class: 'cat-head',
-    onclick: () => {
-      const open = bodyBox.hidden;
-      bodyBox.hidden = !open;
-      wrap.classList.toggle('open', open);
-    },
   }, chev, el('span', { class: 'cat-title' }, title), el('span', { class: 'cat-sum' }, summary));
   const wrap = el('section', { class: `cat${opts.open ? ' open' : ''}` }, head, bodyBox);
-  if (opts.open === false) bodyBox.hidden = true;
+  fold(wrap);
   return wrap;
 }
 

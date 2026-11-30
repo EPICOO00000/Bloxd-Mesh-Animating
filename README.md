@@ -32,6 +32,33 @@ Then go to <http://localhost:8080>.
 - **Export.** The code for a code block, the World Code of a world, or the
   World Code with a function you can call yourself.
 
+## Taking a part away
+
+A part (or a group, with everything in it) can be taken out of the model in
+four ways: press **Delete** (or **Suppr**), click the red **×** next to its
+name in the list, click **Delete** in the inspector, or click **Delete** in the
+Model panel. Every one of them can be undone with Ctrl+Z.
+
+**Shift + Delete** takes the key at the time marker away instead.
+
+## The keys of the keyboard
+
+| Key | What it does |
+|---|---|
+| Space | play the show, or stop it |
+| Delete (Suppr) | take the part that is picked out of the model |
+| Shift + Delete | take the key at the time marker away |
+| K | make a key at the time marker |
+| W / E / R | move, turn or resize with the handles |
+| Left / Right | step the time marker along |
+| Up / Down | move the part that is picked up or down |
+| F | look at the whole model |
+| Ctrl + Z / Ctrl + Y | go back, or go forward again |
+| Ctrl + D | make a copy of the part that is picked |
+| Ctrl + S | save the model as a file |
+
+The **Shortcuts** button in the top bar shows this list in the studio.
+
 ## The export
 
 | Where | What it is |
