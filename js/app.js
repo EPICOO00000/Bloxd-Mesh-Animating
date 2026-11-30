@@ -715,24 +715,25 @@ function openExport() {
     steps.replaceChildren();
     const list = value === 'block'
       ? ['In Bloxd, place a Code Block (search for it in the creative menu).',
-        'Right-click it and paste this code into the editor that opens.',
-        'Close the editor and click the block: the model appears in front of it, where the crate is in the studio.',
-        'Click it again to start it over.']
+        'Right-click it to open the code editor, then paste this code into it.',
+        'Press Submit Code and close the editor.',
+        'Click the block (do not crouch while you do): the model appears in front of it and stays there.',
+        'Click it again to run it once more.']
       : value === 'function'
-        ? ['Press F8 in a world of your own to open the World Code.',
+        ? ['Open a world of your own and press F8 to open the World Code.',
           'Select everything that is there and paste this code instead.',
-          'Save. Nothing happens yet: the model is made when you call it.',
-          'Call msPlay([x, y, z]) from any code to put the model somewhere.',
+          'Press Submit Code. Nothing happens yet: the model is made when you call it.',
+          'From any code, call msPlay([x, y, z]) to put the model somewhere and start it moving.',
           'Call msStop(model) to take the model away again.']
-        : ['Press F8 in a world of your own to open the World Code.',
+        : ['Open a world of your own and press F8 to open the World Code.',
           'Select everything that is there and paste this code instead.',
-          'Save. The model is there now, and it keeps moving.',
+          'Press Submit Code. The model is there now, and it keeps moving.',
           'Where it stands: the place you put in MS_POS above is the middle of the floor of the model.'];
     for (const text of list) steps.append(ui.el('li', {}, text));
     const note = $('ex-note');
     note.textContent = value === 'block'
-      ? 'A code block holds 16,000 characters and 500 lines. If the model is too big for one, use the World Code.'
-      : 'A world has only one tick. This code keeps the one you already have: both run.';
+      ? 'A code block has no timer, so a model that moves keeps the pose it starts in. For movement, use the World Code. A code block holds 16,000 characters and 500 lines.'
+      : 'A world has only one tick. This code keeps the one you already have: both run, the old one first. A world holds 16,000 characters.';
   };
   target.onchange = build;
   for (const id of ['ex-wx', 'ex-wy', 'ex-wz', 'ex-clear', 'ex-name', 'ex-loop', 'ex-precision']) {

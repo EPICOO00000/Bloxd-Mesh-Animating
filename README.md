@@ -77,28 +77,34 @@ cannot clash with the rest of the world code.
 **A code block**
 
 1. In Bloxd, place a **Code Block** (search for it in the creative menu).
-2. Right-click it and paste the exported code into the editor that opens.
-3. Close the editor and click the block: the model appears in front of it,
-   where the crate is in the studio. Click it again to start it over.
+2. Right-click it to open the code editor, then paste the exported code.
+3. Press Submit Code and close the editor.
+4. Click the block (do not crouch while you do): the model appears in front
+   of it and stays there. Click it again to run it once more.
 
-A code block holds 16,000 characters and 500 lines. When the model is too big
-for one, use the World Code instead.
+A code block has no timer, so a model that moves keeps the pose it starts in.
+For movement, use the World Code. A code block holds 16,000 characters and
+500 lines.
 
 **World Code**
 
-1. Press **F8** in a world of your own to open the World Code.
+1. Open a world of your own and press **F8** to open the World Code.
 2. Select everything that is there and paste the exported code instead.
-3. Save. The model is there now, and it keeps moving.
+3. Press Submit Code. The model is there now, and it keeps moving.
 
 The place you give in the export window is where the middle of the floor of
 the model goes. A world has only one `tick`; the exported code keeps the one
-you already have and runs both.
+you already have and runs both, the old one first. A world holds 16,000
+characters.
 
 **World Code with a function**
 
-Paste it into the World Code the same way, then call `msPlay([x, y, z])` from
-any code to put the model somewhere and start it moving. `msStop(model)` takes
-the model away again.
+Paste it into the World Code the same way. Nothing happens until you call it:
+`msPlay([x, y, z])` from any code puts the model somewhere and starts it
+moving. `msStop(model)` takes the model away again.
+
+The game allows 400 mesh entities in a world, and each player sees only the
+nearest 100 of one kind.
 
 ## The parts of the studio
 
