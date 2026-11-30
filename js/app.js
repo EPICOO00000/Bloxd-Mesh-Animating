@@ -714,18 +714,25 @@ function openExport() {
     const steps = $('ex-steps');
     steps.replaceChildren();
     const list = value === 'block'
-      ? ['Put a code block in your world.',
-        'Right-click it and paste this code.',
-        'Click the block: the model appears in front of it.']
+      ? ['In Bloxd, place a Code Block (search for it in the creative menu).',
+        'Right-click it and paste this code into the editor that opens.',
+        'Close the editor and click the block: the model appears in front of it, where the crate is in the studio.',
+        'Click it again to start it over.']
       : value === 'function'
-        ? ['Press F8 to open the World Code of your world.',
+        ? ['Press F8 in a world of your own to open the World Code.',
           'Select everything that is there and paste this code instead.',
+          'Save. Nothing happens yet: the model is made when you call it.',
           'Call msPlay([x, y, z]) from any code to put the model somewhere.',
-          'Call msStop(model) to take it away again.']
-        : ['Press F8 to open the World Code of your world.',
+          'Call msStop(model) to take the model away again.']
+        : ['Press F8 in a world of your own to open the World Code.',
           'Select everything that is there and paste this code instead.',
-          'Save. The model is there now, and it keeps moving.'];
+          'Save. The model is there now, and it keeps moving.',
+          'Where it stands: the place you put in MS_POS above is the middle of the floor of the model.'];
     for (const text of list) steps.append(ui.el('li', {}, text));
+    const note = $('ex-note');
+    note.textContent = value === 'block'
+      ? 'A code block holds 16,000 characters and 500 lines. If the model is too big for one, use the World Code.'
+      : 'A world has only one tick. This code keeps the one you already have: both run.';
   };
   target.onchange = build;
   for (const id of ['ex-wx', 'ex-wy', 'ex-wz', 'ex-clear', 'ex-name', 'ex-loop', 'ex-precision']) {

@@ -72,6 +72,34 @@ The code uses the mesh API of the game: `attemptCreateMeshEntity`,
 `deleteMeshEntity`. The World Code is put in a block of its own, so its names
 cannot clash with the rest of the world code.
 
+## Put it in your world
+
+**A code block**
+
+1. In Bloxd, place a **Code Block** (search for it in the creative menu).
+2. Right-click it and paste the exported code into the editor that opens.
+3. Close the editor and click the block: the model appears in front of it,
+   where the crate is in the studio. Click it again to start it over.
+
+A code block holds 16,000 characters and 500 lines. When the model is too big
+for one, use the World Code instead.
+
+**World Code**
+
+1. Press **F8** in a world of your own to open the World Code.
+2. Select everything that is there and paste the exported code instead.
+3. Save. The model is there now, and it keeps moving.
+
+The place you give in the export window is where the middle of the floor of
+the model goes. A world has only one `tick`; the exported code keeps the one
+you already have and runs both.
+
+**World Code with a function**
+
+Paste it into the World Code the same way, then call `msPlay([x, y, z])` from
+any code to put the model somewhere and start it moving. `msStop(model)` takes
+the model away again.
+
 ## The parts of the studio
 
 | File | What is in it |

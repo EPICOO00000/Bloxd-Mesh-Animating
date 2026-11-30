@@ -143,3 +143,28 @@ test('the World Code stands on its own', () => {
   assert.ok(result.code.trimStart().startsWith('{'), 'the world code should be in a block of its own');
   assert.ok(result.code.trimEnd().endsWith('}'), 'the world code should be in a block of its own');
 });
+
+test('the World Code keeps the tick the world already has', () => {
+  const { scene } = keyAtZeroScene();
+  const result = generateCode(scene, { target: 'world', duration: 4 });
+  let called = 0;
+  const sandbox = {
+    api: {
+      attemptCreateMeshEntity: () => 'e1',
+      setPosition: () => {},
+      setEntityRotation: () => {},
+      updateMeshEntity: () => {},
+      getPlayerFacingInfo: () => ({ dir: [0, 0, 1] }),
+    },
+    myId: 'p1',
+    thisPos: [0, 64, 0],
+    Math,
+    console,
+    // The world already had a tick of its own.
+    tick: () => { called += 1; },
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(result.code, sandbox);
+  sandbox.tick(50);
+  assert.equal(called, 1, 'the tick of the world should still run');
+});
