@@ -134,6 +134,7 @@ export function createViewport(container, handlers = {}) {
   const meshes = new Map(); // id of a node -> the mesh of a part
   const looks = new Map(); // id of a node -> how the part looked last time
   let model = null;
+  let lastTime = 0;
   let selected = null;
   let mode = 'translate';
   let dragging = null;
@@ -326,6 +327,37 @@ export function createViewport(container, handlers = {}) {
     else gizmo.detach();
   }
 
+  /**
+   * Puts the camera so that the whole model can be seen.
+   *
+   * It is a plain function and not a method of what is given back, so that
+   * the small pictures can use it as well.
+   */
+  function frame() {
+    const box = new THREE.Box3();
+    let any = false;
+    for (const holder of holders.values()) {
+      const mesh = meshes.get(holder.userData.nodeId);
+      if (!mesh) continue;
+      box.expandByObject(mesh);
+      any = true;
+    }
+    if (!any) {
+      camera.position.set(6, 4.5, 8);
+      orbit.target.set(0, 0.5, 0);
+      orbit.update();
+      return;
+    }
+    const centre = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const radius = Math.max(size.length() / 2, 0.8);
+    const distance = radius / Math.sin((camera.fov * DEG) / 2) + radius;
+    const direction = camera.position.clone().sub(orbit.target).normalize();
+    orbit.target.copy(centre);
+    camera.position.copy(centre).add(direction.multiplyScalar(distance));
+    orbit.update();
+  }
+
   const resize = () => {
     const w = container.clientWidth || 1;
     const h = container.clientHeight || 1;
@@ -349,10 +381,11 @@ export function createViewport(container, handlers = {}) {
     /** The model to show. */
     setModel(next) {
       model = next;
-      applyModel(0);
+      applyModel(lastTime);
     },
     /** Shows the model at a moment of the timeline. */
     setTime(time) {
+      lastTime = time;
       applyModel(time);
     },
     /** The part that is picked. */
@@ -373,29 +406,46 @@ export function createViewport(container, handlers = {}) {
       renderer.render(scene, camera);
       return renderer.domElement.toDataURL('image/png');
     },
+    /**
+     * A small picture of another model, for a card in a window.
+     *
+     * The model is shown for a moment to have its picture taken, and the
+     * view is put back exactly as it was afterwards.
+     */
+    preview(other, width = 300, height = 220) {
+      const wasModel = model;
+      const wasTime = lastTime;
+      const wasCamera = camera.position.clone();
+      const wasTarget = orbit.target.clone();
+      const wasSelected = selected;
+      try {
+        crate.visible = false;      // the code block is not part of the picture
+        select(null);               // the handles let go of the part
+        model = other;
+        applyModel(0);
+        // The places of the parts have just changed, so the world has to
+        // know where they are before the model can be measured.
+        scene.updateMatrixWorld(true);
+        frame();
+        renderer.render(scene, camera);
+        const small = document.createElement('canvas');
+        small.width = width;
+        small.height = height;
+        small.getContext('2d').drawImage(renderer.domElement, 0, 0, width, height);
+        return small.toDataURL('image/png');
+      } finally {
+        crate.visible = true;
+        model = wasModel;
+        camera.position.copy(wasCamera);
+        orbit.target.copy(wasTarget);
+        orbit.update();
+        applyModel(wasTime);
+        select(wasSelected);
+      }
+    },
     /** Looks at the whole model. */
     focus() {
-      const box = new THREE.Box3();
-      let any = false;
-      for (const holder of holders.values()) {
-        const mesh = meshes.get(holder.userData.nodeId);
-        if (!mesh) continue;
-        box.expandByObject(mesh);
-        any = true;
-      }
-      if (!any) {
-        camera.position.set(6, 4.5, 8);
-        orbit.target.set(0, 0.5, 0);
-        return;
-      }
-      const centre = box.getCenter(new THREE.Vector3());
-      const size = box.getSize(new THREE.Vector3());
-      const radius = Math.max(size.length() / 2, 0.8);
-      const distance = radius / Math.sin((camera.fov * DEG) / 2) + radius;
-      const direction = camera.position.clone().sub(orbit.target).normalize();
-      orbit.target.copy(centre);
-      camera.position.copy(centre).add(direction.multiplyScalar(distance));
-      orbit.update();
+      frame();
     },
     dispose() {
       cancelAnimationFrame(raf);

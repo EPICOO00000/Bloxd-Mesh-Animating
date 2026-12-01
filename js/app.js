@@ -877,30 +877,49 @@ function showModel(model) {
   state.time = 0;
   refresh();
   keep();
-  $('models-dialog').close();
+  for (const id of ['models-dialog', 'examples-dialog']) {
+    const dialog = $(id);
+    if (dialog.open) dialog.close();
+  }
+}
+
+// -------------------------------------------------------------- the examples
+
+/**
+ * The examples the studio has, each with a small picture of it.
+ *
+ * The picture is taken from the view itself, so it is the model as it
+ * really looks, and the view is put back as it was afterwards.
+ */
+function openExamples() {
+  const grid = $('examples-grid');
+  grid.replaceChildren();
+  for (const example of EXAMPLES) {
+    const scene = example.build();
+    let picture = '';
+    try {
+      picture = viewport ? viewport.preview(scene) : '';
+    } catch {
+      picture = '';
+    }
+    grid.append(ui.el('div', { class: 'example-card' },
+      ui.el('button', {
+        class: 'example-pick',
+        title: `Put ${example.name} in the studio`,
+        onclick: () => showModel(scene),
+      },
+      picture ? ui.el('img', { class: 'example-picture', src: picture, alt: '' }) : null,
+      ui.el('span', { class: 'example-name' }, example.name),
+      ),
+      ui.el('span', { class: 'example-about' }, example.about),
+    ));
+  }
+  $('examples-dialog').showModal();
 }
 
 function openModels() {
   const grid = $('models-grid');
   grid.replaceChildren();
-
-  // ---- the examples the studio has.
-  grid.append(ui.el('h3', { class: 'models-title' }, 'Examples'));
-  grid.append(ui.el('p', { class: 'muted' },
-    'Christmas presents, in seven sizes. Click one to open it, then export the code for Bloxd.'));
-  for (const example of EXAMPLES) {
-    grid.append(ui.el('div', { class: 'model-card example' },
-      ui.el('button', {
-        class: 'model-card-name',
-        title: example.about,
-        onclick: () => showModel(example.build()),
-      }, example.name),
-      ui.el('span', { class: 'model-card-when' }, example.about),
-    ));
-  }
-
-  // ---- the models of this browser.
-  grid.append(ui.el('h3', { class: 'models-title' }, 'Your models'));
   const list = Library.listModels();
   const keepButton = ui.button('Keep the model you are making', () => {
     Library.putModel(state.scene);
@@ -1068,6 +1087,7 @@ async function main() {
   $('focus').onclick = () => viewport?.focus();
   $('export').onclick = openExport;
   $('models').onclick = openModels;
+  $('examples').onclick = openExamples;
   $('keys').onclick = () => $('keys-dialog').showModal();
   $('new').onclick = () => {
     state.history.length = 0;

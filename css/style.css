@@ -641,6 +641,49 @@ dialog::backdrop { background: rgba(6, 9, 14, .62); }
   background: var(--panel-2);
 }
 .model-card.example { border-color: #2f3d57; }
+
+/* ---- the examples: a card with a picture of the model on it. */
+.examples-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 10px;
+}
+.example-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px;
+  background: var(--panel-2);
+}
+.example-card:hover { border-color: #38496a; }
+.example-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+}
+.example-pick:hover .example-name { color: var(--accent-2); }
+.example-pick:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.example-picture {
+  display: block;
+  width: 100%;
+  height: 116px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #121722;
+}
+.example-name { font-weight: 600; }
+.example-about { color: var(--ink-faint); font-size: 11px; }
 .model-card-name {
   border: 0;
   background: transparent;
