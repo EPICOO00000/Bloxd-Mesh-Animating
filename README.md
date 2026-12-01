@@ -79,8 +79,10 @@ The **Shortcuts** button in the top bar shows this list in the studio.
 
 ## The Christmas presents
 
-The studio has seven presents ready, under **My models** → **Examples**. Click
-one to open it, then export the code for Bloxd as you would for any model.
+The studio has seven presents ready. Click **Examples** in the top bar, and
+the window shows every one of them with a small picture of it. Click the
+present you want, and it goes into the studio, where you can look at it,
+change it and export the code for Bloxd as you would for any model.
 
 | Present | The size of the base | How high it is | The colour |
 |---|---|---|---|

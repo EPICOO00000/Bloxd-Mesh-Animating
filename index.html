@@ -27,6 +27,7 @@
   <div class="actions">
     <span id="count" class="pill">0 parts</span>
     <button id="keys" title="The keys of the keyboard">Shortcuts</button>
+    <button id="examples" title="Christmas presents and other ready-made models">Examples</button>
     <button id="models" title="Every model you made, kept in this browser">My models</button>
     <button id="new" title="A new empty model">New</button>
     <button id="open" title="Open a model file">Open</button>
@@ -154,13 +155,24 @@
   </div>
 </dialog>
 
+<dialog id="examples-dialog">
+  <form method="dialog" class="dialog-head">
+    <h2>Examples</h2>
+    <button class="close" aria-label="Close">Close</button>
+  </form>
+  <div class="dialog-body">
+    <p class="muted">Christmas presents, in seven sizes. Click the one you want to put in the studio, then export the code for Bloxd.</p>
+    <div id="examples-grid" class="examples-grid"></div>
+  </div>
+</dialog>
+
 <dialog id="models-dialog">
   <form method="dialog" class="dialog-head">
     <h2>My models</h2>
     <button class="close" aria-label="Close">Close</button>
   </form>
   <div class="dialog-body">
-    <p class="muted">The Christmas presents are ready to open here, and every model you make is kept in this browser. Click one to open it.</p>
+    <p class="muted">Every model you make is kept here, in this browser. Click a picture to open that model.</p>
     <div id="models-status" class="status" role="status" aria-live="polite"></div>
     <div id="models-grid" class="models-grid"></div>
   </div>
