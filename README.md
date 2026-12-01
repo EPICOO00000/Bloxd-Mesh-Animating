@@ -77,6 +77,36 @@ Model panel. Every one of them can be undone with Ctrl+Z.
 
 The **Shortcuts** button in the top bar shows this list in the studio.
 
+## The Christmas presents
+
+The studio has seven presents ready, under **My models** → **Examples**. Click
+one to open it, then export the code for Bloxd as you would for any model.
+
+| Present | The size of the base | How high it is | The colour |
+|---|---|---|---|
+| Present 0.5 | 0.5 × 0.5 | 0.5 | red |
+| Present 0.75 × 1.25 | 0.75 × 0.75 | 1.25 | green |
+| Present 0.9 | 0.9 × 0.9 | 0.9 | blue |
+| Present 3 × 3 × 3 | 3 × 3 | 3 | gold |
+| Present 4 × 4 × 4 | 4 × 4 | 4 | purple |
+| Present 5 × 7 × 5 | 5 × 5 | 7 | orange |
+| Present 6 × 6 × 6 | 6 × 6 | 6 | turquoise |
+
+Each one is **six boxes**: the box, the lid that stands out over it, two
+ribbons that cross it and go down its sides, and the two halves of the bow.
+The size in the table is the size of the whole present, lid and bow included,
+and it stands on the floor.
+
+Nothing about a present moves: there is not a single keyframe in it. **All the
+presents** puts the seven of them in a row on the floor.
+
+The same models are in `models/presents/`, one file for each, so they can be
+opened with the **Open** button or used somewhere else. They are made by:
+
+```
+node tools/build-presents.mjs
+```
+
 ## The export
 
 | Where | What it is |
@@ -140,9 +170,12 @@ nearest 100 of one kind.
 | `js/ui.js` | The little helpers that make the panels. |
 | `js/blocks.js` | The names of the blocks and their pictures. |
 | `js/library.js` | The models you made: kept, saved, sent in a link. |
+| `js/presents.js` | The Christmas presents: seven sizes, six boxes each. |
 | `assets/` | The names of the blocks and the atlas of their pictures. |
+| `models/presents/` | The presents as files, one for each. |
 | `vendor/` | Three.js and its two sets of handles. |
 | `tools/build-atlas.mjs` | Makes the atlas of the block pictures again. |
+| `tools/build-presents.mjs` | Makes the files of the presents again. |
 
 ## The tests
 

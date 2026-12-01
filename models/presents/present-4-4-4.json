@@ -1,0 +1,234 @@
+{
+  "format": "bloxd-mesh",
+  "version": 1,
+  "name": "Present 4 × 4 × 4",
+  "nodes": [
+    {
+      "id": "present-4-4-4-group",
+      "kind": "group",
+      "name": "Present 4 × 4 × 4",
+      "parent": null,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "keys": [],
+      "visible": true
+    },
+    {
+      "id": "present-4-4-4-box",
+      "kind": "part",
+      "type": "Box",
+      "name": "Box",
+      "parent": "present-4-4-4-group",
+      "pos": [
+        0,
+        1.4,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        3.44,
+        2.8,
+        3.44
+      ],
+      "color": [
+        122,
+        64,
+        158
+      ],
+      "emissive": null,
+      "blockName": "Stone",
+      "texture": "",
+      "pose": "standing",
+      "skin": "",
+      "keys": [],
+      "visible": true
+    },
+    {
+      "id": "present-4-4-4-lid",
+      "kind": "part",
+      "type": "Box",
+      "name": "Lid",
+      "parent": "present-4-4-4-group",
+      "pos": [
+        0,
+        3.1199999999999997,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        4,
+        0.64,
+        4
+      ],
+      "color": [
+        93,
+        49,
+        120
+      ],
+      "emissive": null,
+      "blockName": "Stone",
+      "texture": "",
+      "pose": "standing",
+      "skin": "",
+      "keys": [],
+      "visible": true
+    },
+    {
+      "id": "present-4-4-4-ribbon-across",
+      "kind": "part",
+      "type": "Box",
+      "name": "Ribbon across",
+      "parent": "present-4-4-4-group",
+      "pos": [
+        0,
+        1.82,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        3.84,
+        3.64,
+        0.2
+      ],
+      "color": [
+        248,
+        244,
+        226
+      ],
+      "emissive": null,
+      "blockName": "Stone",
+      "texture": "",
+      "pose": "standing",
+      "skin": "",
+      "keys": [],
+      "visible": true
+    },
+    {
+      "id": "present-4-4-4-ribbon-along",
+      "kind": "part",
+      "type": "Box",
+      "name": "Ribbon along",
+      "parent": "present-4-4-4-group",
+      "pos": [
+        0,
+        1.82,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        0
+      ],
+      "size": [
+        0.2,
+        3.64,
+        3.84
+      ],
+      "color": [
+        248,
+        244,
+        226
+      ],
+      "emissive": null,
+      "blockName": "Stone",
+      "texture": "",
+      "pose": "standing",
+      "skin": "",
+      "keys": [],
+      "visible": true
+    },
+    {
+      "id": "present-4-4-4-bow-left",
+      "kind": "part",
+      "type": "Box",
+      "name": "Bow left",
+      "parent": "present-4-4-4-group",
+      "pos": [
+        -0.48960000000000004,
+        3.82,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        -20
+      ],
+      "size": [
+        0.68,
+        0.36,
+        0.68
+      ],
+      "color": [
+        222,
+        178,
+        60
+      ],
+      "emissive": null,
+      "blockName": "Stone",
+      "texture": "",
+      "pose": "standing",
+      "skin": "",
+      "keys": [],
+      "visible": true
+    },
+    {
+      "id": "present-4-4-4-bow-right",
+      "kind": "part",
+      "type": "Box",
+      "name": "Bow right",
+      "parent": "present-4-4-4-group",
+      "pos": [
+        0.48960000000000004,
+        3.82,
+        0
+      ],
+      "rot": [
+        0,
+        0,
+        20
+      ],
+      "size": [
+        0.68,
+        0.36,
+        0.68
+      ],
+      "color": [
+        222,
+        178,
+        60
+      ],
+      "emissive": null,
+      "blockName": "Stone",
+      "texture": "",
+      "pose": "standing",
+      "skin": "",
+      "keys": [],
+      "visible": true
+    }
+  ]
+}

@@ -17,6 +17,7 @@ import {
   nodeById, sanitizeScene,
 } from './scene.js';
 import { blockNames, loadBlocks, searchBlocks, swatchStyle } from './blocks.js';
+import { EXAMPLES } from './presents.js';
 import * as ui from './ui.js';
 import * as Library from './library.js';
 
@@ -867,9 +868,39 @@ function downloadExport() {
 
 // -------------------------------------------------------------- my models
 
+/** Puts a model on the screen, and forgets what came before it. */
+function showModel(model) {
+  state.history.length = 0;
+  state.future.length = 0;
+  state.scene = model;
+  state.selected = null;
+  state.time = 0;
+  refresh();
+  keep();
+  $('models-dialog').close();
+}
+
 function openModels() {
   const grid = $('models-grid');
   grid.replaceChildren();
+
+  // ---- the examples the studio has.
+  grid.append(ui.el('h3', { class: 'models-title' }, 'Examples'));
+  grid.append(ui.el('p', { class: 'muted' },
+    'Christmas presents, in seven sizes. Click one to open it, then export the code for Bloxd.'));
+  for (const example of EXAMPLES) {
+    grid.append(ui.el('div', { class: 'model-card example' },
+      ui.el('button', {
+        class: 'model-card-name',
+        title: example.about,
+        onclick: () => showModel(example.build()),
+      }, example.name),
+      ui.el('span', { class: 'model-card-when' }, example.about),
+    ));
+  }
+
+  // ---- the models of this browser.
+  grid.append(ui.el('h3', { class: 'models-title' }, 'Your models'));
   const list = Library.listModels();
   const keepButton = ui.button('Keep the model you are making', () => {
     Library.putModel(state.scene);
@@ -889,14 +920,7 @@ function openModels() {
         onclick: () => {
           const model = Library.getModel(entry.id);
           if (!model) return;
-          state.history.length = 0;
-          state.future.length = 0;
-          state.scene = model;
-          state.selected = null;
-          state.time = 0;
-          refresh();
-          keep();
-          $('models-dialog').close();
+          showModel(model);
         },
       }, entry.id === 'current' ? 'The model you are making' : (entry.name || 'A model')),
       ui.el('span', { class: 'model-card-when' }, new Date(entry.when || 0).toLocaleString()),
